@@ -114,6 +114,14 @@ class UpgradeService
             if (!$locked) {
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
             }
+            // Another request or a restore may have changed the database before we got the lock.
+            VersionUtils::resetCache();
+            $db_version = VersionUtils::getDBVersion();
+            if ($db_version === $installed_version) {
+                $logger->info('Database is already at current version, no upgrade needed');
+                return true;
+            }
+
             // Large upgrades continue over several requests; the first one knows where they started.
             $_SESSION['dbUpgradeFrom'] ??= VersionUtils::getDBVersion();
 
