@@ -70,7 +70,7 @@ class UpgradeService
             VersionUtils::resetCache();
         }
         
-        $db_version = VersionUtils::getDBVersion();
+        $db_version = VersionUtils::getDBVersion(true);
         $installed_version = VersionUtils::getInstalledVersion();
 
         $logger->info(
@@ -115,13 +115,13 @@ class UpgradeService
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
             }
             // Large upgrades continue over several requests; the first one knows where they started.
-            $_SESSION['dbUpgradeFrom'] ??= VersionUtils::getDBVersion();
+            $_SESSION['dbUpgradeFrom'] ??= VersionUtils::getDBVersion(true);
 
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);
             $progressRepository->ensureTable();
             if ($progressRepository->find($installed_version, self::ZERO_DATE_REPAIR) === null) {
-                TelemetryService::captureUpgradeStarted(VersionUtils::getDBVersion(), $installed_version);
+                TelemetryService::captureUpgradeStarted(VersionUtils::getDBVersion(true), $installed_version);
                 LegacyZeroDateRepair::run($connection);
                 $progressRepository->recordComplete($installed_version, self::ZERO_DATE_REPAIR);
             }
@@ -137,7 +137,7 @@ class UpgradeService
                 $scriptName = null;
                 $version = null;
                 try {
-                    if (in_array(VersionUtils::getDBVersion(), $dbUpdate['versions'])) {
+                    if (in_array(VersionUtils::getDBVersion(true), $dbUpdate['versions'])) {
                         $version = new Version();
                         $version->setVersion($dbUpdate['dbVersion']);
                         $version->setUpdateStart(new \DateTimeImmutable());
@@ -207,10 +207,10 @@ class UpgradeService
 
             if ($upgradeScriptsExecuted === 0) {
                 $failureReason = 'no_upgrade_path';
-                throw new \RuntimeException('No upgrade path for ' . VersionUtils::getDBVersion() . ' to ' . $installed_version);
+                throw new \RuntimeException('No upgrade path for ' . VersionUtils::getDBVersion(true) . ' to ' . $installed_version);
             }
 
-            if (VersionUtils::getDBVersion() !== $installed_version) {
+            if (VersionUtils::getDBVersion(true) !== $installed_version) {
                 return false;
             }
             TelemetryService::captureUpgradeCompleted($_SESSION['dbUpgradeFrom'], $installed_version);

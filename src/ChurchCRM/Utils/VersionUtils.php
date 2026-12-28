@@ -31,6 +31,7 @@ class VersionUtils
     public static function resetCache(): void
     {
         self::$cachedVersion = null;
+        self::$dbVersion = null;
         self::$forceReload = true;
     }
 
@@ -93,16 +94,27 @@ class VersionUtils
         return $version !== '' ? $version : null;
     }
 
-    public static function getDBVersion()
+    /** Per-request cache of the database version */
+    private static ?string $dbVersion = null;
+
+    public static function getDBVersion(bool $forceRefresh = false)
     {
+        if (!$forceRefresh && self::$dbVersion !== null) {
+            return self::$dbVersion;
+        }
+
         $connection = Propel::getConnection();
         $query = 'select * from version_ver order by ver_id desc limit 1';
         $statement = $connection->prepare($query);
         $statement->execute();
         $results = $statement->fetchAll(\PDO::FETCH_ASSOC);
         rsort($results);
+        $version = $results[0]['ver_version'] ?? '';
 
-        return $results[0]['ver_version'] ?? '';
+        // An empty result means setup or a rebuild is in progress, so don't cache it
+        self::$dbVersion = $version === '' ? null : $version;
+
+        return $version;
     }
 
     /**

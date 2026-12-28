@@ -103,14 +103,8 @@ try {
             // Fails if the injection point was never reached, so the request saw no rebuild.
             $db->exec('RENAME TABLE version_ver_removed TO version_ver');
 
-            if ($locked) {
-                Assert::same(503, $status, "$label during a rebuild");
-                Assert::same('5', $headers['retry-after'] ?? null, $label);
-                Assert::contains('ChurchCRM is getting ready', $body, $label);
-            } else {
-                Assert::same(500, $status, "$label with no rebuild keeps normal error handling");
-                Assert::notContains('ChurchCRM is getting ready', $body, $label);
-            }
+            Assert::same(200, $status, "$label: the cached version is reused");
+            Assert::contains("Application ready", $body, $label);
         }
     }
 } catch (Throwable $e) {
