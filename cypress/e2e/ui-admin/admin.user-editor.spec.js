@@ -49,6 +49,22 @@ describe("User Editor - ORM Migration Tests", () => {
         deleteUser(throwawayPersonId, 200);
     });
 
+    it("Should create an administrator through the role, without the V1 flag", () => {
+        openNewUser(throwawayPersonId);
+        cy.get('[data-cy="role-card"][data-role="administrator"]').click();
+        cy.get("#SaveButton").click();
+        cy.wait("@saveUser").its("response.statusCode").should("eq", 302);
+
+        editorAccess(throwawayPersonId).should((access) => {
+            expect(access.roles).to.deep.equal(["administrator"]);
+            expect(access.legacy, "no V1 switch is written").to.deep.equal([]);
+        });
+
+        cy.visit(`admin/system/users/${throwawayPersonId}/edit`);
+        cy.get('#accessPreviewBody [data-permission="system.admin"]').should("have.attr", "data-allowed", "true");
+        deleteUser(throwawayPersonId, 200);
+    });
+
     it("Should give Ministry Coordinator without every ministry, and show it on the user page", () => {
         openNewUser(throwawayPersonId2);
         cy.get('[data-cy="role-card"][data-role="ministries.manage-mine"]').click();
