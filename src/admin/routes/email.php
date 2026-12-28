@@ -7,6 +7,7 @@ use ChurchCRM\Emails\TestEmail;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -58,7 +59,7 @@ function adminEmailSettingsPageArgs(array $settings, string $message, string $me
         'sGlobalMessage'       => $message,
         'sGlobalMessageClass'  => $messageClass,
         'validationError'      => $validationError,
-                'queuedEmailCount'     => (new EmailLogService())->countQueued(),
+        'queuedEmailCount'     => (new EmailLogService())->countQueued(),
     ];
 }
 

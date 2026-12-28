@@ -274,10 +274,12 @@ class EmailLogService
             'queued'  => $this->logQuery($senderUserId)->filterByStatus(self::STATUS_QUEUED)->count(),
         ];
     }
+
     public function countQueued(): int
     {
         return $this->logQuery(null)->filterByStatus(self::STATUS_QUEUED)->count();
     }
+
     public function find(int $id): ?EmailLog
     {
         return EmailLogQuery::create()->findPk($id);
