@@ -58,6 +58,7 @@ function adminEmailSettingsPageArgs(array $settings, string $message, string $me
         'sGlobalMessage'       => $message,
         'sGlobalMessageClass'  => $messageClass,
         'validationError'      => $validationError,
+                'queuedEmailCount'     => (new EmailLogService())->countQueued(),
     ];
 }
 

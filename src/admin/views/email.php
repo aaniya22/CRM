@@ -53,7 +53,17 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
 </div>
-
+<?php if ($queuedEmailCount > 0): ?>
+<div class="card" id="email-queue-card">
+    <div class="card-body d-flex align-items-center gap-2">
+        <span><?= sprintf(gettext('%d queued'), $queuedEmailCount) ?></span>
+        <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="email-delete-queue" data-queued-count="<?= (int) $queuedEmailCount ?>">
+            <i class="fa-solid fa-trash-can me-1"></i><?= gettext('Delete Queue') ?>
+        </button>
+    </div>
+</div>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/email-delete-queue.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
+<?php endif; ?>
 <form method="POST"
       action="<?= $sRootPath ?>/admin/email"
       id="email-settings-form"
